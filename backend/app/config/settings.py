@@ -1,5 +1,7 @@
 import os
+from typing import List
 from pydantic_settings import BaseSettings
+from pydantic import field_validator
 
 
 class Settings(BaseSettings):
@@ -32,8 +34,20 @@ class Settings(BaseSettings):
     
     IG_ACCOUNT_ID: str = os.getenv("IG_ACCOUNT_ID", "")
 
+    # CORS — comma-separated list of allowed origins
+    # Production example: CORS_ORIGINS=https://app.primacy.com,https://primacyinfotech.com
+    CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:8000"]
+
+    @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
+    def parse_cors_origins(cls, v):
+        if isinstance(v, str):
+            return [origin.strip() for origin in v.split(",") if origin.strip()]
+        return v
+
     class Config:
         env_file = ".env"
 
 
 settings = Settings()
+

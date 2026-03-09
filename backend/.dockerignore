@@ -1,0 +1,36 @@
+# Python caches and temp
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Testing
+.pytest_cache/
+htmlcov/
+.coverage
+coverage.xml
+
+# IDE
+.vscode/
+.idea/
+*.sw[po]
+
+# Local env files — NEVER in Docker context
+.env
+.env.*
+!.env.example
+
+# Media / Generated content
+media/generated/
+*.log
+logs/
+
+# Alembic versions if committing migrations separately
+# alembic/versions/*.py

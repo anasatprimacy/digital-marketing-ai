@@ -43,7 +43,7 @@ async def get_db() -> AsyncSession:
 
 async def init_db():
     """Create tables and seed admin user on first run."""
-    from models import user, brand, content, topic, schedule, trend  # noqa: F401
+    from models import user, brand, content, schedule, trend  # noqa: F401
     from db.seed import seed_admin
 
     async with engine.begin() as conn:

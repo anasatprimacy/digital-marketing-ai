@@ -3,7 +3,7 @@ version: "3.9"
 services:
   # ── PostgreSQL Database ──────────────────────────────────
   postgres:
-    image: postgres:16-alpine
+    image: pgvector/pgvector:pg16
     container_name: primacy_postgres
     restart: unless-stopped
     environment:
@@ -73,7 +73,7 @@ services:
         condition: service_healthy
       chromadb:
         condition: service_started
-    command: uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
 
   # ── Celery Worker ────────────────────────────────────────
   worker:
@@ -95,7 +95,7 @@ services:
         condition: service_healthy
       redis:
         condition: service_healthy
-    command: celery -A workers.celery_app worker --loglevel=info --concurrency=4
+    command: celery -A app.workers.celery_app worker --loglevel=info --concurrency=4
 
   # ── Celery Beat (Scheduler) ──────────────────────────────
   beat:
@@ -112,7 +112,7 @@ services:
       - ./backend:/app
     depends_on:
       - redis
-    command: celery -A workers.celery_app beat --loglevel=info --scheduler celery.beat:PersistentScheduler
+    command: celery -A app.workers.celery_app beat --loglevel=info --scheduler celery.beat:PersistentScheduler
 
   # ── Flower (Celery Monitor) ──────────────────────────────
   flower:
@@ -135,7 +135,8 @@ services:
     container_name: primacy_frontend
     restart: unless-stopped
     environment:
-      NEXT_PUBLIC_API_URL: http://localhost:8000
+      # Points to the backend service inside the Docker network
+      NEXT_PUBLIC_API_URL: http://backend:8000/api/v1
     ports:
       - "3000:3000"
     depends_on:
